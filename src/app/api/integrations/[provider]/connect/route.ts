@@ -4,12 +4,14 @@ import { getUserEmail } from "@/src/lib/session";
 import { OAUTH_PROVIDERS } from "@/src/lib/integrations/registry";
 import { baseUrl, redirectUri } from "@/src/lib/integrations/oauth";
 import type { ProviderKey } from "@/src/lib/integrations/providers";
+import { isDemoEmail } from "@/src/lib/demo";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(_req: NextRequest, { params }: { params: { provider: string } }) {
     const email = await getUserEmail();
     if (!email) return NextResponse.redirect(`${baseUrl()}/auth/sign-in?callbackUrl=%2Fintegrations`);
+    if (isDemoEmail(email)) return NextResponse.redirect(`${baseUrl()}/integrations?error=demo`);
 
     const provider = OAUTH_PROVIDERS[params.provider as ProviderKey];
     if (!provider) return NextResponse.json({ error: "Unknown provider" }, { status: 404 });

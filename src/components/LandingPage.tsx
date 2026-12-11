@@ -1,3 +1,4 @@
+import DemoButton from "./demo/DemoButton";
 import Link from "next/link";
 import { ArrowRightIcon, CheckIcon } from "@radix-ui/react-icons";
 import { PROVIDERS } from "../lib/integrations/providers";
@@ -94,9 +95,9 @@ export default function LandingPage() {
                                 Start free with Google
                                 <ArrowRightIcon className="transition-transform group-hover:translate-x-0.5" />
                             </Link>
-                            <Link href="#how" className="rounded-xl px-6 py-3 text-base font-medium text-neutral-700 transition hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-900">
-                                How it works ↓
-                            </Link>
+                            <DemoButton className="rounded-xl px-6 py-3 text-base font-medium text-neutral-700 ring-1 ring-inset ring-neutral-200 transition hover:bg-neutral-100 dark:text-neutral-300 dark:ring-neutral-800 dark:hover:bg-neutral-900">
+                                Try the live demo
+                            </DemoButton>
                         </div>
                         <HeroDemo />
                     </div>

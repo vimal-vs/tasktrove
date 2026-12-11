@@ -2,6 +2,7 @@ import { NextRequest } from "next/server";
 import prisma from "@/src/lib/prisma";
 import { runSync } from "@/src/lib/integrations/sync";
 import type { ProviderKey } from "@/src/lib/integrations/providers";
+import { cleanupDemoUsers } from "@/src/lib/demo";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -20,5 +21,6 @@ export async function GET(request: NextRequest) {
         const out = await runSync(i.userId, i.provider as ProviderKey);
         out.ok ? ok++ : failed++;
     }
-    return Response.json({ success: failed === 0, total: integrations.length, ok, failed });
+    const demosRemoved = await cleanupDemoUsers(1000).catch(() => 0);
+    return Response.json({ success: failed === 0, total: integrations.length, ok, failed, demosRemoved });
 }

@@ -29,7 +29,8 @@ export async function storeGoogleTokens(
         scope?: string;
         id_token?: string;
         token_type?: string;
-    }
+    },
+    connecting = false
 ) {
     if (account.provider !== "google") return;
     const existing = await prisma.account.findUnique({
@@ -54,7 +55,7 @@ export async function storeGoogleTokens(
         });
     }
 
-    if (email && hasTasksScope(account.scope)) {
+    if (connecting && email && hasTasksScope(account.scope)) {
         await prisma.integration.upsert({
             where: { userId_provider: { userId: email, provider: "google_tasks" } },
             create: { userId: email, provider: "google_tasks" },

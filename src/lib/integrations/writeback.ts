@@ -2,6 +2,7 @@ import "server-only";
 
 import moment from "moment-timezone";
 import type { Priority } from "@prisma/client";
+import { isDemoEmail } from "../demo";
 import prisma from "../prisma";
 import { fetchJson } from "./engine";
 import { getGoogleAccessToken, hasGoogleWriteScope, ReconnectError } from "./google";
@@ -299,6 +300,7 @@ export async function canWrite(email: string, source: string): Promise<boolean> 
 }
 
 export async function writableSources(email: string): Promise<string[]> {
+    if (isDemoEmail(email)) return ["google_tasks", "microsoft_todo", "notion"];
     const rows = await prisma.integration.findMany({ where: { userId: email }, select: { provider: true } });
     const out: string[] = [];
     for (const r of rows) if (await canWrite(email, r.provider)) out.push(r.provider);

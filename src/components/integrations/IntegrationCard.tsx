@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { signIn } from "next-auth/react";
 import { CheckCircledIcon, ExclamationTriangleIcon, ReloadIcon, UpdateIcon } from "@radix-ui/react-icons";
 import { disconnect, syncNow } from "@/src/actions/integrations";
-import { GOOGLE_TASKS_SCOPE, ProviderInfo } from "@/src/lib/integrations/providers";
+import { CONNECT_COOKIE, GOOGLE_TASKS_SCOPE, ProviderInfo } from "@/src/lib/integrations/providers";
 import { Button } from "../ui/button";
 import {
     AlertDialog,
@@ -29,6 +29,7 @@ export interface IntegrationState {
 
 function connect(provider: ProviderInfo) {
     if (provider.key === "google_tasks") {
+        document.cookie = `${CONNECT_COOKIE}=google_tasks; path=/; max-age=600; samesite=lax${location.protocol === "https:" ? "; secure" : ""}`;
         signIn(
             "google",
             { callbackUrl: `/integrations?connected=${provider.key}` },

@@ -27,7 +27,9 @@ export default async function IntegrationsPage({ searchParams }: { searchParams:
           ? `You cancelled the ${failedName} connection. Nothing was changed.`
           : searchParams.error === "not_configured"
             ? `${failedName} isn't set up on this server yet.`
-            : searchParams.error === "state"
+            : searchParams.error === "demo"
+              ? "Connecting real apps is turned off in the demo. Sign up with Google to connect your own."
+              : searchParams.error === "state"
               ? `The ${failedName} sign-in expired or came from another tab. Please try connecting again.`
               : `Couldn't connect ${failedName}. Please try again.`;
 

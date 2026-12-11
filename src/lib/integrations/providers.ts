@@ -69,5 +69,6 @@ export function providerInfo(key: string | null | undefined): ProviderInfo | und
     return PROVIDERS.find((p) => p.key === key);
 }
 
+export const CONNECT_COOKIE = "tt_connect";
 export const GOOGLE_TASKS_SCOPE = "https://www.googleapis.com/auth/tasks";
 export const GOOGLE_TASKS_READONLY_SCOPE = "https://www.googleapis.com/auth/tasks.readonly";

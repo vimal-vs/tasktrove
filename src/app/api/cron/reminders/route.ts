@@ -3,6 +3,7 @@ import prisma from "@/src/lib/prisma";
 import { addDays, startOfToday } from "@/src/lib/dates";
 import { sendReminderEmail } from "@/src/lib/email";
 import type { ReminderItem } from "@/src/emails/ReminderEmail";
+import { DEMO_DOMAIN } from "@/src/lib/demo";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -13,7 +14,7 @@ export async function GET(request: NextRequest) {
     }
 
     const users = await prisma.user.findMany({
-        where: { emailReminders: true, email: { not: null } },
+        where: { emailReminders: true, email: { not: null }, NOT: { email: { endsWith: `@${DEMO_DOMAIN}` } } },
         select: { email: true, name: true, timezone: true },
     });
 
