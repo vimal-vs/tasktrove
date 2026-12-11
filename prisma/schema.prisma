@@ -35,14 +35,16 @@ model Session {
 }
 
 model User {
-  id            String    @id @default(cuid())
-  name          String?
-  email         String?   @unique
-  emailVerified DateTime?
-  image         String?
-  signUpEmail   Boolean   @default(false)
-  accounts      Account[]
-  sessions      Session[]
+  id             String    @id @default(cuid())
+  name           String?
+  email          String?   @unique
+  emailVerified  DateTime?
+  image          String?
+  signUpEmail    Boolean   @default(false)
+  emailReminders Boolean   @default(true)
+  timezone       String    @default("Asia/Kolkata")
+  accounts       Account[]
+  sessions       Session[]
 }
 
 model VerificationToken {
@@ -64,14 +66,54 @@ model Collection {
   @@unique([name, userId])
 }
 
+enum Priority {
+  HIGH
+  MEDIUM
+  LOW
+}
+
+model Tag {
+  id     Int    @id @default(autoincrement())
+  name   String
+  userId String
+  tasks  Task[] @relation("TaskTags")
+
+  @@unique([name, userId])
+}
+
+model Attachment {
+  id        Int      @id @default(autoincrement())
+  url       String
+  fileName  String
+  createdAt DateTime @default(now())
+  taskId    Int
+  task      Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+}
+
 model Task {
-  id        Int       @id @default(autoincrement())
-  content   String
-  userId    String
-  done      Boolean   @default(false)
-  expiresAt DateTime?
-  createdAt DateTime  @default(now())
+  id          Int       @id @default(autoincrement())
+  content     String
+  description String?
+  userId      String
+  done        Boolean   @default(false)
+  priority    Priority  @default(MEDIUM)
+  expiresAt   DateTime?
+  completedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @default(now()) @updatedAt
 
   collectionId Int
   Collection   Collection @relation(fields: [collectionId], references: [id], onDelete: Cascade)
+
+  // Subtasks (self-relation); deleting a parent deletes its subtasks
+  parentTaskId Int?
+  parentTask   Task?  @relation("Subtasks", fields: [parentTaskId], references: [id], onDelete: Cascade)
+  subtasks     Task[] @relation("Subtasks")
+
+  tags        Tag[]        @relation("TaskTags")
+  attachments Attachment[]
+
+  @@index([userId, done])
+  @@index([userId, expiresAt])
+  @@index([userId, completedAt])
 }

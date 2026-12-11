@@ -10,3 +10,22 @@ export enum CollectionColors {
 }
 
 export type CollectionColor = keyof typeof CollectionColors;
+
+export function collectionGradient(color: string): string {
+    return CollectionColors[color as CollectionColor] ?? CollectionColors.metal;
+}
+
+export const PRIORITY_META = {
+    HIGH: { label: "High", className: "bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-300", rank: 0 },
+    MEDIUM: { label: "Medium", className: "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300", rank: 1 },
+    LOW: { label: "Low", className: "bg-neutral-100 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300", rank: 2 },
+} as const;
+
+export const APP_NAV = [
+    { href: "/dashboard", label: "Dashboard" },
+    { href: "/tasks", label: "Tasks" },
+    { href: "/collections", label: "Collections" },
+    { href: "/calendar", label: "Calendar" },
+    { href: "/analytics", label: "Analytics" },
+    { href: "/settings", label: "Settings" },
+] as const;

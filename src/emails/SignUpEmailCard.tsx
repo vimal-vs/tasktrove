@@ -13,9 +13,8 @@ import {
 } from "@react-email/components";
 import * as React from "react";
 
-const baseUrl = process.env.VERCEL_URL
-    ? `${process.env.VERCEL_URL}`
-    : "";
+const rawUrl = process.env.NEXTAUTH_URL || process.env.VERCEL_URL || "";
+const baseUrl = rawUrl && !rawUrl.startsWith("http") ? `https://${rawUrl}` : rawUrl.replace(/\/$/, "");
 
 export const WelcomeEmail = (userEmail: any, userName: any) => (
     <Html>
@@ -51,7 +50,7 @@ export const WelcomeEmail = (userEmail: any, userName: any) => (
                     </Text>
                     <Hr className="border-t border-gray-300 my-5" />
                     <Text className="text-sm text-gray-500">
-                        @ 2024 All Rights Reserved.
+                        © TaskTrove. All rights reserved.
                     </Text>
                 </Container>
             </Body>

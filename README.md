@@ -1,34 +1,63 @@
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# TaskTrove
 
-## Getting Started
+Task management with due dates, reminders, and analytics that show how you're actually doing.
 
-First, run the development server:
+## Features
+
+- **Dashboard**: open, due today, overdue, done in the last 7 days, and your completion streak; up-next and overdue lists; 14-day completion chart; per-collection progress.
+- **Tasks**: priorities, notes, subtasks, tags, and links on every task. Filter by status (open, today, next 7 days, overdue, completed), collection, priority, or tag, with full-text search and several sort orders. Click any task to edit it in a side panel.
+- **Collections**: group tasks by area, with progress, overdue counts, and edit/delete.
+- **Calendar**: month view of due dates; add a task straight onto a day.
+- **Analytics** (7d / 30d / 90d / 1y): created vs completed over time, on-time rate, average time to complete, completions by weekday, priority breakdown, completion rate by collection, most-used tags, and CSV export.
+- **Daily reminder email**: one digest per user each morning, with tasks due today in *their* timezone plus anything overdue from the past week. Users can opt out in Settings.
+- **Settings**: timezone, reminder opt-out, theme (light / dark / system), and CSV/JSON export of all your data.
+- **Keyboard**: `N` creates a new task and `Ctrl/⌘ K` opens the command menu (pages, collections, tags, actions).
+
+## Stack
+
+Next.js 14 (App Router, server actions) · NextAuth (Google) · Prisma + PostgreSQL · Tailwind + Radix/shadcn UI · Recharts · Resend + React Email.
+
+## Getting started
 
 ```bash
+npm install            # also runs `prisma generate`
+cp .env.sample .env    # then fill in the values below
+npx prisma migrate deploy
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Environment variables
 
-This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-optimization) to automatically optimize and load Inter, a custom Google Font.
+| Variable | Purpose |
+|---|---|
+| `DATABASE_URL` | PostgreSQL connection string |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google OAuth credentials |
+| `NEXTAUTH_SECRET` | Session encryption secret |
+| `NEXTAUTH_URL` | Public base URL; also used for links in emails |
+| `RESEND_API_KEY` | Sends welcome and reminder emails (emails are skipped if unset) |
+| `EMAIL_FROM` | Sender, e.g. `TaskTrove <noreply@yourdomain.com>` |
+| `CRON_SECRET` | Bearer token the reminder cron must send |
 
-## Learn More
+## Project layout
 
-To learn more about Next.js, take a look at the following resources:
+```
+src/app/page.tsx            landing page (signed-in users go to /dashboard)
+src/app/(app)/              signed-in app: dashboard, tasks, collections, calendar, analytics, settings
+src/app/api/cron/reminders  daily reminder digest (scheduled in vercel.json)
+src/app/api/export          CSV / JSON export
+src/actions/                server actions (tasks, collections, settings), all scoped to the signed-in user
+src/lib/queries.ts          read-side queries for every page
+src/lib/dates.ts            timezone-aware date helpers
+src/components/             app shell, tasks, collections, dashboard, analytics, ui (shadcn)
+src/middleware.ts           requires a session for app routes
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Reminders cron
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
+`vercel.json` calls `GET /api/cron/reminders` daily at 03:30 UTC (09:00 IST) with `Authorization: Bearer $CRON_SECRET`. To trigger it locally:
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+```bash
+curl -H "Authorization: Bearer $CRON_SECRET" http://localhost:3000/api/cron/reminders
+```

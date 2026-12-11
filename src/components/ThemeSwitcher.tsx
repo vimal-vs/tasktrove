@@ -1,32 +1,36 @@
 "use client";
 
-import { useTheme } from "next-themes"
+import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
-import { Tabs, TabsList, TabsTrigger } from "../components/ui/tabs";
-import { MoonIcon, SunIcon } from "@radix-ui/react-icons";
+import { DesktopIcon, MoonIcon, SunIcon } from "@radix-ui/react-icons";
+import { Button } from "./ui/button";
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuRadioGroup,
+    DropdownMenuRadioItem,
+    DropdownMenuTrigger,
+} from "./ui/dropdown-menu";
 
 export default function ThemeSwitcher() {
-    const { theme, setTheme } = useTheme();
+    const { theme, resolvedTheme, setTheme } = useTheme();
     const [mounted, setMounted] = useState(false);
+    useEffect(() => setMounted(true), []);
 
-    useEffect(() => {
-        setMounted(true);
-    }, []);
-
-    if (!mounted) return null;
     return (
-        <Tabs defaultValue={theme}>
-            <TabsList className="!bg-transparent">
-                {theme === "light" ? (
-                    <TabsTrigger value="dark" onClick={() => setTheme("dark")}>
-                        <MoonIcon className="h-[1.2rem] w-[1.2rem]" />
-                    </TabsTrigger>
-                ) : (
-                    <TabsTrigger value="light" onClick={() => setTheme("light")}>
-                        <SunIcon className="h-[1.2rem] w-[1.2rem]" />
-                    </TabsTrigger>
-                )}
-            </TabsList>
-        </Tabs>
-    )
+        <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="icon" aria-label="Change theme">
+                    {mounted && resolvedTheme === "dark" ? <MoonIcon className="h-4 w-4" /> : <SunIcon className="h-4 w-4" />}
+                </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+                <DropdownMenuRadioGroup value={mounted ? theme : undefined} onValueChange={setTheme}>
+                    <DropdownMenuRadioItem value="light"><SunIcon className="mr-2 h-4 w-4" />Light</DropdownMenuRadioItem>
+                    <DropdownMenuRadioItem value="dark"><MoonIcon className="mr-2 h-4 w-4" />Dark</DropdownMenuRadioItem>
+                    <DropdownMenuRadioItem value="system"><DesktopIcon className="mr-2 h-4 w-4" />System</DropdownMenuRadioItem>
+                </DropdownMenuRadioGroup>
+            </DropdownMenuContent>
+        </DropdownMenu>
+    );
 }
