@@ -8,9 +8,23 @@ import { setTaskDone } from "@/src/actions/task";
 import { cn } from "@/src/lib/utils";
 import { Checkbox } from "../ui/checkbox";
 import { toast } from "../ui/use-toast";
+import { syncNotice } from "./syncNotice";
 import { CollectionDot, DueLabel, PriorityBadge, TagChip } from "./TaskBits";
 import { SourceBadge } from "../integrations/SourceBadge";
 import { Burst } from "../app/Motion";
+import { play } from "@/src/lib/sounds";
+
+export function SavingRing({ className }: { className?: string }) {
+    return (
+        <span
+            aria-hidden
+            className={cn(
+                "pointer-events-none absolute -inset-[3px] animate-spin rounded-full border-2 border-transparent border-t-orange-500 border-r-orange-500/40",
+                className
+            )}
+        />
+    );
+}
 
 export default function TaskRow({
     task,
@@ -24,7 +38,7 @@ export default function TaskRow({
     compact?: boolean;
 }) {
     const router = useRouter();
-    const [, startTransition] = useTransition();
+    const [saving, startTransition] = useTransition();
     const [done, setDone] = useState(task.done);
     const [celebrate, setCelebrate] = useState(0);
     useEffect(() => setDone(task.done), [task.done]);
@@ -33,13 +47,16 @@ export default function TaskRow({
     const toggle = (checked: boolean) =>
         startTransition(async () => {
             setDone(checked);
+            play(checked ? "complete" : "undo");
             if (checked) setCelebrate((n) => n + 1);
             try {
-                await setTaskDone(task.id, checked);
-                if (checked) toast({ title: "Nice, task completed 🎉", description: task.content, duration: 2000 });
+                const result = await setTaskDone(task.id, checked);
+                if (result.warning) syncNotice(result);
+                else if (checked) toast({ title: "Nice, task completed 🎉", description: task.content, duration: 2000 });
                 setTimeout(() => router.refresh(), checked ? 650 : 0);
             } catch {
                 setDone(!checked);
+                play("error");
                 toast({ title: "Couldn't update the task", variant: "destructive" });
             }
         });
@@ -53,13 +70,16 @@ export default function TaskRow({
             )}
         >
             <span className="relative mt-0.5 flex">
-            {celebrate > 0 && <Burst key={celebrate} />}
-            <Checkbox
-                className="h-[18px] w-[18px] rounded-full"
-                checked={done}
-                onCheckedChange={(c) => toggle(c === true)}
-                aria-label={done ? `Mark "${task.content}" as not done` : `Mark "${task.content}" as done`}
-            />
+                {celebrate > 0 && <Burst key={celebrate} />}
+                <Checkbox
+                    className="h-[18px] w-[18px] rounded-full disabled:cursor-wait disabled:opacity-90"
+                    checked={done}
+                    disabled={saving}
+                    onCheckedChange={(c) => toggle(c === true)}
+                    aria-label={done ? `Mark "${task.content}" as not done` : `Mark "${task.content}" as done`}
+                    aria-busy={saving}
+                />
+                {saving && <SavingRing />}
             </span>
             <button
                 type="button"

@@ -7,17 +7,18 @@ import { getAccessToken, OAuthProvider, tokenRequest } from "./oauth";
 export const SOURCE = "microsoft_todo";
 const AUTH = "https://login.microsoftonline.com/common/oauth2/v2.0";
 const GRAPH = "https://graph.microsoft.com/v1.0";
-const SCOPE = "offline_access User.Read Tasks.Read";
+const SCOPE = "offline_access User.Read Tasks.ReadWrite";
+const LEGACY_SCOPE = "offline_access User.Read Tasks.Read";
 const MAX_PAGES = 50;
 const META: SourceMeta = { key: SOURCE, label: "To Do", color: "rosebud", fallbackTitle: "Microsoft To Do" };
 
-function form(params: Record<string, string>) {
+function form(params: Record<string, string>, scope: string = SCOPE) {
     return {
         headers: { "Content-Type": "application/x-www-form-urlencoded" },
         body: new URLSearchParams({
             client_id: process.env.MICROSOFT_CLIENT_ID ?? "",
             client_secret: process.env.MICROSOFT_CLIENT_SECRET ?? "",
-            scope: SCOPE,
+            scope,
             ...params,
         }).toString(),
     };
@@ -55,11 +56,12 @@ export const microsoftOAuth: OAuthProvider = {
             const me = await graph(t.access_token, "/me?$select=mail,userPrincipalName,displayName");
             accountLabel = me.mail || me.userPrincipalName || me.displayName || null;
         } catch {}
-        return { accessToken: t.access_token, refreshToken: t.refresh_token, expiresIn: t.expires_in, accountLabel };
+        return { accessToken: t.access_token, refreshToken: t.refresh_token, expiresIn: t.expires_in, scope: t.scope ?? SCOPE, accountLabel };
     },
-    refresh: async (refreshToken) => {
-        const t = await tokenRequest(`${AUTH}/token`, form({ grant_type: "refresh_token", refresh_token: refreshToken }));
-        return { accessToken: t.access_token, refreshToken: t.refresh_token, expiresIn: t.expires_in };
+    refresh: async (refreshToken, scope) => {
+        const granted = scope && /Tasks\.ReadWrite/i.test(scope) ? SCOPE : LEGACY_SCOPE;
+        const t = await tokenRequest(`${AUTH}/token`, form({ grant_type: "refresh_token", refresh_token: refreshToken }, granted));
+        return { accessToken: t.access_token, refreshToken: t.refresh_token, expiresIn: t.expires_in, scope: t.scope ?? granted };
     },
 };
 

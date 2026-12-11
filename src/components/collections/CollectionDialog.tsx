@@ -1,5 +1,6 @@
 "use client";
 
+import { play } from "@/src/lib/sounds";
 import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { CheckIcon, ReloadIcon } from "@radix-ui/react-icons";
@@ -45,9 +46,11 @@ export default function CollectionDialog({
         startTransition(async () => {
             const res = editing ? await updateCollection(editing.id, parsed.data) : await createCollection(parsed.data);
             if (!res.ok) {
+                play("error");
                 setError(res.error);
                 return;
             }
+            if (!editing) play("add");
             toast({ title: editing ? "Collection updated" : "Collection created", duration: 2000 });
             onOpenChange(false);
             router.refresh();

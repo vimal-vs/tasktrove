@@ -50,7 +50,7 @@ Open http://localhost:3000.
 In the Google Cloud project that owns `GOOGLE_CLIENT_ID`:
 
 1. **APIs & Services → Library**: enable the **Google Tasks API**.
-2. **OAuth consent screen → Data access**: add the scope `https://www.googleapis.com/auth/tasks.readonly`.
+2. **OAuth consent screen → Data access**: add the scope `https://www.googleapis.com/auth/tasks` (lets TaskTrove send edits back; users who connected earlier with `tasks.readonly` are asked to reconnect).
 3. While the app is in *Testing*, add each user under **Audience → Test users** (up to 100). Publishing for everyone requires Google's verification for this sensitive scope.
 
 Users connect from **Integrations** in the app. Sign-in itself still only asks for name and email; Tasks access is requested separately when someone clicks *Connect*.
@@ -61,13 +61,13 @@ Users connect from **Integrations** in the app. Sign-in itself still only asks f
 2. Supported account types: **Accounts in any organizational directory and personal Microsoft accounts**.
 3. Redirect URI (platform *Web*): `{NEXTAUTH_URL}/api/integrations/microsoft_todo/callback`, e.g. `http://localhost:3000/api/integrations/microsoft_todo/callback`. Add your production URL too.
 4. **Certificates & secrets → New client secret**. Put the *Application (client) ID* and the secret's *Value* in `MICROSOFT_CLIENT_ID` / `MICROSOFT_CLIENT_SECRET`.
-5. **API permissions**: Microsoft Graph delegated `Tasks.Read`, `User.Read`, `offline_access` (no admin consent needed for personal accounts).
+5. **API permissions**: Microsoft Graph delegated `Tasks.ReadWrite`, `User.Read`, `offline_access` (no admin consent needed for personal accounts).
 
 Lists become collections, steps become subtasks, and importance sets the initial priority. Graph has no deleted markers for To Do, so every sync re-reads all lists.
 
 ### Notion setup
 
-1. At [notion.so/profile/integrations](https://www.notion.so/profile/integrations) create a **Public** integration with the *Read content* capability.
+1. At [notion.so/profile/integrations](https://www.notion.so/profile/integrations) create a **Public** integration with the *Read content*, *Update content* and *Insert content* capabilities (update and insert let TaskTrove send edits back).
 2. Redirect URI: `{NEXTAUTH_URL}/api/integrations/notion/callback`.
 3. Put the OAuth client ID and secret in `NOTION_CLIENT_ID` / `NOTION_CLIENT_SECRET`.
 

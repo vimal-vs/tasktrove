@@ -21,6 +21,7 @@ interface AppContextValue {
     collections: CollectionOpt[];
     tags: string[];
     sources: string[];
+    writable: string[];
     openNewTask: (defaults?: TaskDefaults) => void;
     openNewCollection: () => void;
     openEditCollection: (c: CollectionOpt) => void;
@@ -40,12 +41,14 @@ export default function AppProvider({
     collections,
     tags,
     sources = [],
+    writable = [],
     children,
 }: {
     timezone: string;
     collections: CollectionOpt[];
     tags: string[];
     sources?: string[];
+    writable?: string[];
     children: ReactNode;
 }) {
     const [taskDialog, setTaskDialog] = useState<{ open: boolean; defaults?: TaskDefaults }>({ open: false });
@@ -74,8 +77,8 @@ export default function AppProvider({
     }, [openNewTask]);
 
     const value = useMemo(
-        () => ({ timezone, collections, tags, sources, openNewTask, openNewCollection, openEditCollection, openCommand }),
-        [timezone, collections, tags, sources, openNewTask, openNewCollection, openEditCollection, openCommand]
+        () => ({ timezone, collections, tags, sources, writable, openNewTask, openNewCollection, openEditCollection, openCommand }),
+        [timezone, collections, tags, sources, writable, openNewTask, openNewCollection, openEditCollection, openCommand]
     );
 
     return (

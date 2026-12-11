@@ -5,6 +5,7 @@ import { HamburgerMenuIcon, MagnifyingGlassIcon, PlusIcon } from "@radix-ui/reac
 import { Button } from "../ui/button";
 import { Sheet, SheetContent, SheetTitle } from "../ui/sheet";
 import ThemeSwitcher from "../ThemeSwitcher";
+import SoundToggle from "./SoundToggle";
 import UserMenu from "./UserMenu";
 import NavLinks from "./NavLinks";
 import Logo from "./Logo";
@@ -50,6 +51,7 @@ export default function AppHeader({
                     <PlusIcon className="h-4 w-4" />
                     <span className="hidden sm:inline">New task</span>
                 </Button>
+                <SoundToggle />
                 <ThemeSwitcher />
                 <UserMenu {...user} />
             </div>

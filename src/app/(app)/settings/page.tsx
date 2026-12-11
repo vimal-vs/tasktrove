@@ -4,6 +4,7 @@ import { requireUser } from "@/src/lib/session";
 import { PageHeader, Panel } from "@/src/components/app/PageHeader";
 import SettingsForm from "@/src/components/app/SettingsForm";
 import ThemeSwitcher from "@/src/components/ThemeSwitcher";
+import SoundToggle from "@/src/components/app/SoundToggle";
 import { Avatar, AvatarFallback, AvatarImage } from "@/src/components/ui/avatar";
 
 export const metadata: Metadata = { title: "Settings" };
@@ -44,6 +45,13 @@ export default async function SettingsPage() {
                     <div className="flex items-center justify-between">
                         <p className="text-sm text-neutral-500">Light, dark, or follow your system.</p>
                         <ThemeSwitcher />
+                    </div>
+                    <div className="mt-4 flex items-center justify-between border-t border-neutral-200 pt-4 dark:border-neutral-800">
+                        <div>
+                            <p className="text-sm font-medium">Sound effects</p>
+                            <p className="text-sm text-neutral-500">Short sounds when you complete, add or delete tasks.</p>
+                        </div>
+                        <SoundToggle variant="switch" />
                     </div>
                 </Panel>
 

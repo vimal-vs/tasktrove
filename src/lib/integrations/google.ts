@@ -1,12 +1,21 @@
 import "server-only";
 
 import prisma from "../prisma";
-import { GOOGLE_TASKS_SCOPE } from "./providers";
+import { GOOGLE_TASKS_READONLY_SCOPE, GOOGLE_TASKS_SCOPE } from "./providers";
 
 export class ReconnectError extends Error {}
 
+function scopes(scope: string | null | undefined): string[] {
+    return scope ? scope.split(/\s+/) : [];
+}
+
 function hasTasksScope(scope: string | null | undefined): boolean {
-    return !!scope && scope.split(/\s+/).includes(GOOGLE_TASKS_SCOPE);
+    const s = scopes(scope);
+    return s.includes(GOOGLE_TASKS_SCOPE) || s.includes(GOOGLE_TASKS_READONLY_SCOPE);
+}
+
+export function hasGoogleWriteScope(scope: string | null | undefined): boolean {
+    return scopes(scope).includes(GOOGLE_TASKS_SCOPE);
 }
 
 export async function storeGoogleTokens(
@@ -29,7 +38,8 @@ export async function storeGoogleTokens(
     });
     if (!existing) return;
 
-    const downgrade = hasTasksScope(existing.scope) && !hasTasksScope(account.scope);
+    const downgrade =
+        (hasTasksScope(existing.scope) && !hasTasksScope(account.scope)) || (hasGoogleWriteScope(existing.scope) && !hasGoogleWriteScope(account.scope));
     if (!downgrade) {
         await prisma.account.update({
             where: { provider_providerAccountId: { provider: "google", providerAccountId: account.providerAccountId } },

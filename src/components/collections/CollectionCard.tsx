@@ -1,9 +1,10 @@
 "use client";
 
+import { play } from "@/src/lib/sounds";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { DotsHorizontalIcon, Pencil1Icon, PlusIcon, TrashIcon } from "@radix-ui/react-icons";
+import { DotsHorizontalIcon, Pencil1Icon, PlusIcon, ReloadIcon, TrashIcon } from "@radix-ui/react-icons";
 import type { CollectionWithStats } from "@/src/lib/queries";
 import { collectionGradient } from "@/src/lib/constants";
 import { deleteCollection } from "@/src/actions/collection";
@@ -40,6 +41,7 @@ export default function CollectionCard({ collection }: { collection: CollectionW
 
     const remove = () =>
         startTransition(async () => {
+            play("delete");
             try {
                 await deleteCollection(collection.id);
                 toast({ title: "Collection deleted", duration: 2000 });
@@ -54,9 +56,16 @@ export default function CollectionCard({ collection }: { collection: CollectionW
         <div
             className={cn(
                 "card-lift group/card flex flex-col gap-4 rounded-2xl border border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900",
-                pending && "opacity-50"
+                pending && "pointer-events-none relative opacity-60"
             )}
+            aria-busy={pending}
         >
+            {pending && (
+                <span className="absolute right-4 top-4 inline-flex items-center gap-1.5 text-xs text-neutral-500">
+                    <ReloadIcon className="h-3 w-3 animate-spin text-orange-500" />
+                    Deleting…
+                </span>
+            )}
             <div className="flex items-start gap-3">
                 <span
                     className={cn("flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-sm font-semibold text-white shadow-sm", collectionGradient(collection.color))}

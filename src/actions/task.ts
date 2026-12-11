@@ -11,6 +11,8 @@ import {
 } from "@/schema/createTask";
 import prisma from "../lib/prisma";
 import { requireUserEmail } from "../lib/session";
+import { deleteTarget, pushTaskCreate, pushTaskDelete, pushTaskUpdate, type PushResult, type TaskFields } from "../lib/integrations/writeback";
+import { providerInfo } from "../lib/integrations/providers";
 
 function refresh() {
     revalidatePath("/", "layout");
@@ -49,14 +51,23 @@ export async function createTask(input: createTaskSchemaType) {
         },
         select: { id: true },
     });
+    const pushed = await pushTaskCreate(email, task.id);
     refresh();
-    return task;
+    return { id: task.id, ...pushed };
 }
 
 export async function updateTask(input: updateTaskSchemaType) {
     const email = await requireUserEmail();
     const { id, ...data } = updateTaskSchema.parse(input);
-    if (data.collectionId) await assertCollection(email, data.collectionId);
+    if (data.collectionId) {
+        await assertCollection(email, data.collectionId);
+        const current = await prisma.task.findFirst({ where: { id, userId: email }, select: { collectionId: true, externalSource: true } });
+        if (current?.externalSource && current.collectionId !== data.collectionId) {
+            return {
+                error: `Tasks synced from ${providerInfo(current.externalSource)?.name ?? "another app"} stay in their own list. Create a new task in the other collection instead.`,
+            };
+        }
+    }
 
     await prisma.task.update({
         where: { id, userId: email },
@@ -65,7 +76,14 @@ export async function updateTask(input: updateTaskSchemaType) {
             description: data.description === undefined ? undefined : data.description?.trim() || null,
         },
     });
+    const fields: Partial<TaskFields> = {};
+    if (data.content !== undefined) fields.title = data.content;
+    if (data.description !== undefined) fields.notes = data.description?.trim() || null;
+    if (data.expiresAt !== undefined) fields.due = data.expiresAt;
+    if (data.priority !== undefined) fields.priority = data.priority;
+    const pushed: PushResult & { error?: string } = Object.keys(fields).length ? await pushTaskUpdate(email, id, fields) : {};
     refresh();
+    return pushed;
 }
 
 export async function setTaskDone(id: number, done: boolean = true) {
@@ -75,14 +93,19 @@ export async function setTaskDone(id: number, done: boolean = true) {
         where: { id, userId: email },
         data: { done, completedAt: done ? new Date() : null },
     });
+    const pushed = await pushTaskUpdate(email, id, { done });
     refresh();
+    return pushed;
 }
 
 export async function deleteTask(id: number) {
     const email = await requireUserEmail();
     z.number().int().positive().parse(id);
+    const target = await deleteTarget(email, id);
     await prisma.task.delete({ where: { id, userId: email } });
+    const pushed: PushResult = target ? await pushTaskDelete(email, target) : {};
     refresh();
+    return pushed;
 }
 
 export async function addSubtask(parentId: number, content: string) {
@@ -94,15 +117,18 @@ export async function addSubtask(parentId: number, content: string) {
     });
     if (!parent) throw new Error("Task not found");
 
-    await prisma.task.create({
+    const sub = await prisma.task.create({
         data: {
             userId: email,
             content: title,
             collectionId: parent.collectionId,
             parentTaskId: parentId,
         },
+        select: { id: true },
     });
+    const pushed = await pushTaskCreate(email, sub.id);
     refresh();
+    return pushed;
 }
 
 export async function setTaskTags(id: number, tags: string[]) {

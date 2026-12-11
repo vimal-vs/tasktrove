@@ -24,6 +24,7 @@ export interface IntegrationState {
     lastError: string | null;
     imported: number;
     accountLabel: string | null;
+    canEdit?: boolean;
 }
 
 function connect(provider: ProviderInfo) {
@@ -157,6 +158,25 @@ export default function IntegrationCard({
                             </span>
                         </span>
                     )}
+                    {state.status === "ACTIVE" &&
+                        (state.canEdit ? (
+                            <span className="text-xs text-neutral-600 dark:text-neutral-400">Two-way sync: changes you make in TaskTrove are saved to {provider.name}.</span>
+                        ) : (
+                            <span className="text-xs text-amber-700 dark:text-amber-400">
+                                Read-only: edits stay in TaskTrove.{" "}
+                                <button
+                                    type="button"
+                                    className="font-medium underline underline-offset-2 disabled:opacity-60"
+                                    disabled={connecting}
+                                    onClick={() => {
+                                        setConnecting(true);
+                                        connect(provider);
+                                    }}
+                                >
+                                    Reconnect to allow editing
+                                </button>
+                            </span>
+                        ))}
                     <span className="text-xs text-neutral-500" suppressHydrationWarning>
                         Last synced {ago(state.lastSyncedAt)} · syncs automatically every 15 minutes while you use TaskTrove
                     </span>

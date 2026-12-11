@@ -16,7 +16,7 @@ export const PROVIDERS: ProviderInfo[] = [
         key: "google_tasks",
         name: "Google Tasks",
         shortName: "Google",
-        description: "Import your Google Tasks lists as collections, with due dates, notes, subtasks and completion history.",
+        description: "Two-way sync with your Google Tasks lists: due dates, notes, subtasks and completion history.",
         status: "available",
         revokeUrl: "https://myaccount.google.com/connections",
         badgeClass: "bg-sky-50 text-sky-800 ring-sky-200 dark:bg-sky-950/60 dark:text-sky-300 dark:ring-sky-900",
@@ -69,4 +69,5 @@ export function providerInfo(key: string | null | undefined): ProviderInfo | und
     return PROVIDERS.find((p) => p.key === key);
 }
 
-export const GOOGLE_TASKS_SCOPE = "https://www.googleapis.com/auth/tasks.readonly";
+export const GOOGLE_TASKS_SCOPE = "https://www.googleapis.com/auth/tasks";
+export const GOOGLE_TASKS_READONLY_SCOPE = "https://www.googleapis.com/auth/tasks.readonly";

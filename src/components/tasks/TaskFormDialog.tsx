@@ -13,6 +13,8 @@ import { Textarea } from "../ui/textarea";
 import { Label } from "../ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
 import { toast } from "../ui/use-toast";
+import { syncNotice } from "./syncNotice";
+import { play } from "@/src/lib/sounds";
 import { createTask } from "@/src/actions/task";
 import { priorities } from "@/schema/createTask";
 import { PRIORITY_META } from "@/src/lib/constants";
@@ -65,7 +67,7 @@ export default function TaskFormDialog({
     const onSubmit = (values: FormValues) =>
         startTransition(async () => {
             try {
-                await createTask({
+                const result = await createTask({
                     content: values.content,
                     description: values.description || undefined,
                     collectionId: Number(values.collectionId),
@@ -73,10 +75,13 @@ export default function TaskFormDialog({
                     expiresAt: values.due ? fromPickerDate(values.due, timezone) : undefined,
                     tags: values.tags,
                 });
-                toast({ title: "Task created", duration: 2000 });
+                play("add");
+                if (result.warning) syncNotice(result);
+                else toast({ title: "Task created", duration: 2000 });
                 onOpenChange(false);
                 router.refresh();
             } catch {
+                play("error");
                 toast({ title: "Couldn't create the task", description: "Please try again.", variant: "destructive" });
             }
         });
@@ -177,7 +182,7 @@ export default function TaskFormDialog({
                         <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button>
                         <Button type="submit" form="new-task" disabled={pending}>
                             {pending && <ReloadIcon className="mr-2 h-4 w-4 animate-spin" />}
-                            Create task
+                            {pending ? "Creating…" : "Create task"}
                         </Button>
                     </DialogFooter>
                 )}

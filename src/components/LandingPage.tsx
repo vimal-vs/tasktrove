@@ -22,7 +22,7 @@ const features = [
     { icon: BarChartIcon, title: "Analytics", body: "Created vs completed, on-time rate, busiest weekdays and completion by project." },
     { icon: BellIcon, title: "One morning email", body: "A single digest of what's due today across all your apps, in your timezone." },
     { icon: LightningBoltIcon, title: "Fast", body: "Search everything, press N for a new task and Ctrl K to jump anywhere." },
-    { icon: LockClosedIcon, title: "Read-only and private", body: "TaskTrove only reads from your apps, never writes. Tokens are encrypted, and you can export or disconnect any time." },
+    { icon: LockClosedIcon, title: "Two-way and private", body: "Tick off or edit a task here and it updates in the app it came from. Tokens are encrypted, and you can export or disconnect any time." },
 ];
 
 const steps = [
@@ -33,7 +33,7 @@ const steps = [
 
 const faqs = [
     { q: "Is it really free?", a: "Yes. Every feature, every integration, no credit card and no trial clock." },
-    { q: "Will TaskTrove change anything in my other apps?", a: "No. Syncing is read-only: TaskTrove asks for read access only and never edits, completes or deletes anything in Google Tasks, Microsoft To Do or Notion." },
+    { q: "Will TaskTrove change anything in my other apps?", a: "Only what you change yourself. When you edit, complete, add or delete a synced task in TaskTrove, the same change is made in Google Tasks, Microsoft To Do or Notion. TaskTrove never changes anything on its own." },
     { q: "How often does it sync?", a: "Every 15 minutes while you're using TaskTrove, once a day in the background, and whenever you press Sync now." },
     { q: "What happens to my data if I disconnect?", a: "You choose: keep the imported tasks as regular TaskTrove tasks, or remove them. You can export everything as CSV or JSON from Settings at any time." },
     { q: "Which apps are next?", a: "Todoist, GitHub Issues and a calendar feed you can subscribe to from Google Calendar, Outlook or Apple Calendar." },

@@ -9,17 +9,19 @@ import NavLinks from "@/src/components/app/NavLinks";
 import Logo from "@/src/components/app/Logo";
 import AutoSync from "@/src/components/integrations/AutoSync";
 import SidebarFooter from "@/src/components/app/SidebarFooter";
+import { writableSources } from "@/src/lib/integrations/writeback";
 
 export const dynamic = "force-dynamic";
 
 export default async function AppLayout({ children }: { children: ReactNode }) {
     const user = await requireUser();
-    const [{ collections, tags }, overdue, integrations] = await Promise.all([
+    const [{ collections, tags }, overdue, integrations, writable] = await Promise.all([
         getTaskOptions(user.email),
         prisma.task.count({
             where: { userId: user.email, parentTaskId: null, done: false, expiresAt: { lt: startOfToday(user.timezone) } },
         }),
         prisma.integration.findMany({ where: { userId: user.email }, select: { provider: true, status: true } }),
+        writableSources(user.email),
     ]);
 
     return (
@@ -28,6 +30,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
             collections={collections}
             tags={tags.map((t) => t.name)}
             sources={integrations.map((i) => i.provider)}
+            writable={writable}
         >
             <AutoSync enabled={integrations.some((i) => i.status === "ACTIVE")} />
             <div className="flex min-h-screen">

@@ -36,8 +36,9 @@ export default function PrivacyPage() {
                 <li>To keep imported tasks in sync with the app they came from.</li>
             </ul>
             <p>
-                We do not sell your data, use it for advertising, or use it to train AI models. Access to connected apps is <strong>read-only</strong>: we
-                never create, change, complete or delete anything in them.
+                We do not sell your data, use it for advertising, or use it to train AI models. TaskTrove only changes something in a connected app when
+                you do it yourself: editing, completing, adding or deleting a synced task in TaskTrove makes the same change in its original app. It never
+                changes anything on its own, and you can connect an app read-only by declining edit access.
             </p>
 
             <h2>Google user data</h2>

@@ -3,6 +3,7 @@ import prisma from "@/src/lib/prisma";
 import { requireUser } from "@/src/lib/session";
 import { PROVIDERS, providerInfo } from "@/src/lib/integrations/providers";
 import { isConfigured } from "@/src/lib/integrations/registry";
+import { writableSources } from "@/src/lib/integrations/writeback";
 import { PageHeader } from "@/src/components/app/PageHeader";
 import IntegrationCard, { IntegrationState } from "@/src/components/integrations/IntegrationCard";
 
@@ -10,11 +11,11 @@ export const metadata: Metadata = { title: "Integrations" };
 
 export default async function IntegrationsPage({ searchParams }: { searchParams: { connected?: string; error?: string; provider?: string } }) {
     const user = await requireUser();
-    const rows = await prisma.integration.findMany({ where: { userId: user.email } });
+    const [rows, writable] = await Promise.all([prisma.integration.findMany({ where: { userId: user.email } }), writableSources(user.email)]);
     const byProvider = new Map<string, IntegrationState>(
         rows.map((r) => [
             r.provider,
-            { status: r.status, lastSyncedAt: r.lastSyncedAt?.toISOString() ?? null, lastError: r.lastError, imported: r.imported, accountLabel: r.accountLabel },
+            { status: r.status, lastSyncedAt: r.lastSyncedAt?.toISOString() ?? null, lastError: r.lastError, imported: r.imported, accountLabel: r.accountLabel, canEdit: writable.includes(r.provider) },
         ])
     );
     const available = PROVIDERS.filter((p) => p.status === "available");
@@ -59,8 +60,8 @@ export default async function IntegrationsPage({ searchParams }: { searchParams:
                 ))}
             </div>
             <p className="mt-8 max-w-2xl text-xs text-neutral-500">
-                Syncing is one-way for now: changes in the other app flow into TaskTrove. Edits you make here to an imported task are kept until that task
-                changes again in its original app.
+                Syncing works both ways once an app is connected with edit access: changes in the other app flow into TaskTrove, and when you edit,
+                complete, add or delete a synced task here, the same change is made there. Apps connected read-only keep your edits in TaskTrove only.
             </p>
         </>
     );

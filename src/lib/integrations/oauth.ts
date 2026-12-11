@@ -9,6 +9,7 @@ export interface TokenSet {
     accessToken: string;
     refreshToken?: string | null;
     expiresIn?: number | null;
+    scope?: string | null;
 }
 
 export interface OAuthProvider {
@@ -16,7 +17,7 @@ export interface OAuthProvider {
     configured: () => boolean;
     authorizeUrl: (state: string, redirectUri: string) => string;
     exchangeCode: (code: string, redirectUri: string) => Promise<TokenSet & { accountLabel?: string | null }>;
-    refresh?: (refreshToken: string) => Promise<TokenSet>;
+    refresh?: (refreshToken: string, scope: string | null) => Promise<TokenSet>;
 }
 
 export function baseUrl(): string {
@@ -35,6 +36,7 @@ export async function saveConnection(email: string, provider: ProviderKey, token
         accessToken: seal(tokens.accessToken),
         refreshToken: seal(tokens.refreshToken),
         tokenExpiresAt: tokens.expiresIn ? new Date(Date.now() + tokens.expiresIn * 1000) : null,
+        scope: tokens.scope ?? null,
     };
     await prisma.integration.upsert({
         where: { userId_provider: { userId: email, provider } },
@@ -46,7 +48,7 @@ export async function saveConnection(email: string, provider: ProviderKey, token
 export async function getAccessToken(email: string, provider: OAuthProvider): Promise<string> {
     const row = await prisma.integration.findUnique({
         where: { userId_provider: { userId: email, provider: provider.key } },
-        select: { id: true, accessToken: true, refreshToken: true, tokenExpiresAt: true },
+        select: { id: true, accessToken: true, refreshToken: true, tokenExpiresAt: true, scope: true },
     });
     const access = unseal(row?.accessToken);
     if (!row || !access) throw new ReconnectError("Connect again to continue syncing.");
@@ -56,13 +58,14 @@ export async function getAccessToken(email: string, provider: OAuthProvider): Pr
 
     const refresh = unseal(row.refreshToken);
     if (!refresh) throw new ReconnectError("Access expired. Connect again to continue syncing.");
-    const next = await provider.refresh(refresh);
+    const next = await provider.refresh(refresh, row.scope);
     await prisma.integration.update({
         where: { id: row.id },
         data: {
             accessToken: seal(next.accessToken),
             refreshToken: next.refreshToken ? seal(next.refreshToken) : row.refreshToken,
             tokenExpiresAt: next.expiresIn ? new Date(Date.now() + next.expiresIn * 1000) : null,
+            ...(next.scope ? { scope: next.scope } : {}),
         },
     });
     return next.accessToken;

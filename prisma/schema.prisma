@@ -145,6 +145,7 @@ model Integration {
   accessToken    String?
   refreshToken   String?
   tokenExpiresAt DateTime?
+  scope          String?
   createdAt      DateTime          @default(now())
   updatedAt      DateTime          @updatedAt
 
