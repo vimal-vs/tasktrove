@@ -20,6 +20,8 @@ interface AppContextValue {
     timezone: string;
     collections: CollectionOpt[];
     tags: string[];
+    /** Provider keys of connected apps, e.g. ["google_tasks"] */
+    sources: string[];
     openNewTask: (defaults?: TaskDefaults) => void;
     openNewCollection: () => void;
     openEditCollection: (c: CollectionOpt) => void;
@@ -38,11 +40,13 @@ export default function AppProvider({
     timezone,
     collections,
     tags,
+    sources = [],
     children,
 }: {
     timezone: string;
     collections: CollectionOpt[];
     tags: string[];
+    sources?: string[];
     children: ReactNode;
 }) {
     const [taskDialog, setTaskDialog] = useState<{ open: boolean; defaults?: TaskDefaults }>({ open: false });
@@ -72,8 +76,8 @@ export default function AppProvider({
     }, [openNewTask]);
 
     const value = useMemo(
-        () => ({ timezone, collections, tags, openNewTask, openNewCollection, openEditCollection, openCommand }),
-        [timezone, collections, tags, openNewTask, openNewCollection, openEditCollection, openCommand]
+        () => ({ timezone, collections, tags, sources, openNewTask, openNewCollection, openEditCollection, openCommand }),
+        [timezone, collections, tags, sources, openNewTask, openNewCollection, openEditCollection, openCommand]
     );
 
     return (

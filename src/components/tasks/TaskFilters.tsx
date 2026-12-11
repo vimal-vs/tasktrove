@@ -9,6 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from ".
 import { cn } from "@/src/lib/utils";
 import { useApp } from "../app/AppProvider";
 import { CollectionDot } from "./TaskBits";
+import { providerInfo } from "@/src/lib/integrations/providers";
 
 const statuses = [
     { value: "open", label: "Open" },
@@ -25,7 +26,7 @@ export default function TaskFilters() {
     const router = useRouter();
     const pathname = usePathname();
     const params = useSearchParams();
-    const { collections, tags } = useApp();
+    const { collections, tags, sources } = useApp();
     const [q, setQ] = useState(params.get("q") ?? "");
 
     const set = (key: string, value: string | null) => {
@@ -45,7 +46,7 @@ export default function TaskFilters() {
     }, [q]);
 
     const status = params.get("status") ?? "open";
-    const hasFilters = ["q", "priority", "collection", "tag"].some((k) => params.get(k));
+    const hasFilters = ["q", "priority", "collection", "tag", "source"].some((k) => params.get(k));
 
     return (
         <div className="grid gap-3">
@@ -98,6 +99,16 @@ export default function TaskFilters() {
                         <SelectContent>
                             <SelectItem value={ANY}>Any tag</SelectItem>
                             {tags.map((t) => <SelectItem key={t} value={t}>#{t}</SelectItem>)}
+                        </SelectContent>
+                    </Select>
+                )}
+                {sources.length > 0 && (
+                    <Select value={params.get("source") ?? ANY} onValueChange={(v) => set("source", v)}>
+                        <SelectTrigger className="w-[150px]" aria-label="Source"><SelectValue /></SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value={ANY}>All sources</SelectItem>
+                            <SelectItem value="local">TaskTrove</SelectItem>
+                            {sources.map((s) => <SelectItem key={s} value={s}>{providerInfo(s)?.name ?? s}</SelectItem>)}
                         </SelectContent>
                     </Select>
                 )}

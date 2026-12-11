@@ -27,5 +27,6 @@ export const APP_NAV = [
     { href: "/collections", label: "Collections" },
     { href: "/calendar", label: "Calendar" },
     { href: "/analytics", label: "Analytics" },
+    { href: "/integrations", label: "Integrations" },
     { href: "/settings", label: "Settings" },
 ] as const;

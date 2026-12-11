@@ -63,7 +63,12 @@ model Collection {
   createdAt DateTime @default(now())
   tasks     Task[]
 
+  // Set when the collection mirrors a list in another app (e.g. a Google Tasks list)
+  externalSource String?
+  externalId     String?
+
   @@unique([name, userId])
+  @@unique([userId, externalSource, externalId])
 }
 
 enum Priority {
@@ -113,7 +118,35 @@ model Task {
   tags        Tag[]        @relation("TaskTags")
   attachments Attachment[]
 
+  // Set when the task was imported from another app
+  externalSource    String?
+  externalId        String?
+  externalUrl       String?
+  externalUpdatedAt DateTime?
+
+  @@unique([userId, externalSource, externalId])
   @@index([userId, done])
   @@index([userId, expiresAt])
   @@index([userId, completedAt])
+}
+
+enum IntegrationStatus {
+  ACTIVE
+  ERROR
+  NEEDS_RECONNECT
+}
+
+/// A connected outside app that TaskTrove pulls tasks from.
+model Integration {
+  id           Int               @id @default(autoincrement())
+  userId       String
+  provider     String // matches a key in src/lib/integrations/providers.ts, e.g. "google_tasks"
+  status       IntegrationStatus @default(ACTIVE)
+  lastSyncedAt DateTime?
+  lastError    String?
+  imported     Int               @default(0)
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+
+  @@unique([userId, provider])
 }

@@ -29,6 +29,7 @@ function parseFilters(sp: SearchParams): Filters {
         priority: priority === "HIGH" || priority === "MEDIUM" || priority === "LOW" ? priority : undefined,
         collectionId: Number.isInteger(collection) && collection > 0 ? collection : undefined,
         tag: one(sp.tag)?.slice(0, 32),
+        source: one(sp.source)?.slice(0, 32),
     };
 }
 
@@ -77,7 +78,7 @@ export default async function TasksPage({ searchParams }: { searchParams: Search
                             <EmptyState
                                 title={filters.status === "done" ? "Nothing completed yet" : "No tasks match"}
                                 description={
-                                    filters.q || filters.tag || filters.priority || filters.collectionId
+                                    filters.q || filters.tag || filters.priority || filters.collectionId || filters.source
                                         ? "Try clearing some filters."
                                         : "Create a task to get going."
                                 }

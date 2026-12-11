@@ -28,6 +28,7 @@ import {
 } from "../ui/alert-dialog";
 import { toast } from "../ui/use-toast";
 import { useApp } from "../app/AppProvider";
+import { providerInfo } from "@/src/lib/integrations/providers";
 
 export default function CollectionCard({ collection }: { collection: CollectionWithStats }) {
     const router = useRouter();
@@ -75,6 +76,7 @@ export default function CollectionCard({ collection }: { collection: CollectionW
                 </div>
                 <Progress value={collection.progress} className="h-1.5" aria-label={`${collection.name} progress`} />
                 <div className="flex gap-4 text-xs text-neutral-600 dark:text-neutral-400">
+                    {collection.externalSource && <span>Synced from {providerInfo(collection.externalSource)?.name}</span>}
                     <span>{collection.open} open</span>
                     {collection.overdue > 0 && <span className="font-medium text-red-600 dark:text-red-400">{collection.overdue} overdue</span>}
                 </div>

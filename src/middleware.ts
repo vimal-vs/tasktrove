@@ -11,6 +11,7 @@ export const config = {
         "/calendar/:path*",
         "/analytics/:path*",
         "/settings/:path*",
+        "/integrations/:path*",
         "/api/export/:path*",
     ],
 };

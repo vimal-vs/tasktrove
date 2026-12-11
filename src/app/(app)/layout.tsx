@@ -7,20 +7,28 @@ import AppProvider from "@/src/components/app/AppProvider";
 import AppHeader from "@/src/components/app/AppHeader";
 import NavLinks from "@/src/components/app/NavLinks";
 import Logo from "@/src/components/app/Logo";
+import AutoSync from "@/src/components/integrations/AutoSync";
 
 export const dynamic = "force-dynamic";
 
 export default async function AppLayout({ children }: { children: ReactNode }) {
     const user = await requireUser();
-    const [{ collections, tags }, overdue] = await Promise.all([
+    const [{ collections, tags }, overdue, integrations] = await Promise.all([
         getTaskOptions(user.email),
         prisma.task.count({
             where: { userId: user.email, parentTaskId: null, done: false, expiresAt: { lt: startOfToday(user.timezone) } },
         }),
+        prisma.integration.findMany({ where: { userId: user.email }, select: { provider: true, status: true } }),
     ]);
 
     return (
-        <AppProvider timezone={user.timezone} collections={collections} tags={tags.map((t) => t.name)}>
+        <AppProvider
+            timezone={user.timezone}
+            collections={collections}
+            tags={tags.map((t) => t.name)}
+            sources={integrations.map((i) => i.provider)}
+        >
+            <AutoSync enabled={integrations.some((i) => i.status === "ACTIVE")} />
             <div className="flex min-h-screen">
                 <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r border-neutral-200 bg-white px-3 py-4 dark:border-neutral-800 dark:bg-neutral-950 md:flex">
                     <Logo href="/dashboard" className="mb-6 px-3" />

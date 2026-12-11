@@ -9,6 +9,7 @@ import { cn } from "@/src/lib/utils";
 import { Checkbox } from "../ui/checkbox";
 import { toast } from "../ui/use-toast";
 import { CollectionDot, DueLabel, PriorityBadge, TagChip } from "./TaskBits";
+import { SourceBadge } from "../integrations/SourceBadge";
 
 export default function TaskRow({
     task,
@@ -59,7 +60,10 @@ export default function TaskRow({
                 className="min-w-0 flex-1 text-left"
                 disabled={!onOpen}
             >
-                <div className={cn("text-sm font-medium leading-5", done && "text-neutral-500 line-through")}>{task.content}</div>
+                <div className="flex items-start gap-2">
+                    <span className={cn("text-sm font-medium leading-5", done && "text-neutral-500 line-through")}>{task.content}</span>
+                    <SourceBadge source={task.externalSource} className="mt-0.5" />
+                </div>
                 <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-neutral-500">
                     {task.priority !== "MEDIUM" && <PriorityBadge priority={task.priority} />}
                     <DueLabel date={task.expiresAt} done={done} />

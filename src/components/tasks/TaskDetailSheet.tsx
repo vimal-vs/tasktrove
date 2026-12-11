@@ -40,6 +40,7 @@ import { useApp } from "../app/AppProvider";
 import DueDatePicker from "./DueDatePicker";
 import TagInput from "./TagInput";
 import { CollectionDot } from "./TaskBits";
+import { providerInfo } from "@/src/lib/integrations/providers";
 
 export default function TaskDetailSheet({
     task,
@@ -111,6 +112,21 @@ function TaskDetail({ task, onClose }: { task: TaskWithRelations; onClose: () =>
                     />
                 </div>
             </SheetHeader>
+
+            {task.externalSource && (
+                <div className="rounded-md border border-sky-200 bg-sky-50 px-3 py-2 text-xs text-sky-900 dark:border-sky-900 dark:bg-sky-950/40 dark:text-sky-200">
+                    Imported from {providerInfo(task.externalSource)?.name ?? "another app"}. Edits here stay in TaskTrove and are replaced if the task changes
+                    there again.
+                    {task.externalUrl && (
+                        <>
+                            {" "}
+                            <a href={task.externalUrl} target="_blank" rel="noopener noreferrer" className="font-medium underline">
+                                Open in {providerInfo(task.externalSource)?.name ?? "original app"}
+                            </a>
+                        </>
+                    )}
+                </div>
+            )}
 
             <div className="grid grid-cols-2 gap-3">
                 <div className="grid gap-1.5">

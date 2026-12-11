@@ -25,6 +25,8 @@ export interface TaskFilters {
     collectionId?: number;
     tag?: string;
     sort?: TaskSort;
+    /** "local" for tasks created in TaskTrove, or a provider key such as "google_tasks" */
+    source?: string;
 }
 
 const topLevel = (email: string): Prisma.TaskWhereInput => ({ userId: email, parentTaskId: null });
@@ -58,6 +60,7 @@ export async function getTasks(email: string, tz: string, filters: TaskFilters):
     if (filters.priority) where.priority = filters.priority;
     if (filters.collectionId) where.collectionId = filters.collectionId;
     if (filters.tag) where.tags = { some: { name: filters.tag } };
+    if (filters.source) where.externalSource = filters.source === "local" ? null : filters.source;
     if (filters.q?.trim()) {
         const q = filters.q.trim();
         and.push({

@@ -8,6 +8,7 @@ import {
     CheckboxIcon,
     DashboardIcon,
     GearIcon,
+    MixIcon,
     StackIcon,
 } from "@radix-ui/react-icons";
 import { APP_NAV } from "@/src/lib/constants";
@@ -19,6 +20,7 @@ const icons: Record<(typeof APP_NAV)[number]["href"], React.ComponentType<{ clas
     "/collections": StackIcon,
     "/calendar": CalendarIcon,
     "/analytics": BarChartIcon,
+    "/integrations": MixIcon,
     "/settings": GearIcon,
 };
 
