@@ -20,7 +20,6 @@ interface AppContextValue {
     timezone: string;
     collections: CollectionOpt[];
     tags: string[];
-    /** Provider keys of connected apps, e.g. ["google_tasks"] */
     sources: string[];
     openNewTask: (defaults?: TaskDefaults) => void;
     openNewCollection: () => void;
@@ -58,7 +57,6 @@ export default function AppProvider({
     const openEditCollection = useCallback((c: CollectionOpt) => setCollectionDialog({ open: true, editing: c }), []);
     const openCommand = useCallback(() => setCommandOpen(true), []);
 
-    // Keyboard shortcuts: Ctrl/Cmd+K opens the command menu, "n" starts a new task.
     useEffect(() => {
         const onKey = (e: KeyboardEvent) => {
             const target = e.target as HTMLElement | null;

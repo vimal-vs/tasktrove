@@ -6,12 +6,10 @@ export const dynamic = "force-dynamic";
 function csvCell(v: unknown): string {
     if (v === null || v === undefined) return "";
     let s = v instanceof Date ? v.toISOString() : String(v);
-    // Neutralize spreadsheet formula injection
     if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
     return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 
-/** Download all of the signed-in user's tasks as CSV (default) or JSON. */
 export async function GET(request: Request) {
     const email = await getUserEmail();
     if (!email) return new Response("Unauthorized", { status: 401 });

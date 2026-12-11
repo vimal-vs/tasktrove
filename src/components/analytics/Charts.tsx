@@ -13,12 +13,6 @@ import {
     YAxis,
 } from "recharts";
 
-/*
- * Chart conventions (see dataviz skill): series colors come from CSS roles (--series-1/2, with
- * selected dark steps in globals.css); thin marks, 4px rounded bar ends, 2px lines, solid hairline
- * grid, recessive axes, a hover tooltip on every chart, and text in text colors, never series colors.
- */
-
 const axisTick = { fill: "var(--chart-axis)", fontSize: 11 };
 const grid = <CartesianGrid vertical={false} stroke="var(--chart-grid)" strokeWidth={1} />;
 
@@ -55,7 +49,6 @@ export function Legend({ items }: { items: { label: string; color: string; value
     );
 }
 
-/** One series of daily counts as thin bars. */
 export function DailyBars({
     data,
     dataKey,
@@ -82,7 +75,6 @@ export function DailyBars({
     );
 }
 
-/** Created vs completed per day. Two series on one shared count axis. */
 export function CreatedVsCompleted({ data }: { data: { label: string; created: number; completed: number }[] }) {
     const totals = data.reduce((a, d) => ({ created: a.created + d.created, completed: a.completed + d.completed }), { created: 0, completed: 0 });
     return (
@@ -125,7 +117,6 @@ export function CreatedVsCompleted({ data }: { data: { label: string; created: n
     );
 }
 
-/** Horizontal bars for a nominal breakdown. One series, so one color for every bar. */
 export function CategoryBars({
     data,
     dataKey,
@@ -157,7 +148,6 @@ export function CategoryBars({
     );
 }
 
-/** Open vs done per priority, as grouped bars on one axis. */
 export function PriorityBars({ data }: { data: { priority: string; open: number; done: number }[] }) {
     return (
         <div>

@@ -4,7 +4,6 @@ import { PlusIcon } from "@radix-ui/react-icons";
 import { Button, ButtonProps } from "../ui/button";
 import { TaskDefaults, useApp } from "./AppProvider";
 
-/** Client buttons that server pages can drop in to open the global dialogs. */
 export function NewTaskButton({ defaults, label = "New task", ...props }: ButtonProps & { defaults?: TaskDefaults; label?: string }) {
     const { openNewTask } = useApp();
     return (

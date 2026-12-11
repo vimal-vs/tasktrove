@@ -7,10 +7,6 @@ import type { ReminderItem } from "@/src/emails/ReminderEmail";
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
-/**
- * Daily reminder digest (scheduled in vercel.json). One email per user who has opted in,
- * listing open tasks due today in *their* timezone, plus anything overdue from the past week.
- */
 export async function GET(request: NextRequest) {
     if (!process.env.CRON_SECRET || request.headers.get("authorization") !== `Bearer ${process.env.CRON_SECRET}`) {
         return new Response("Unauthorized", { status: 401 });

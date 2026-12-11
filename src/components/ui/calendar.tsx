@@ -9,7 +9,6 @@ import { buttonVariants } from "./button"
 
 export type CalendarProps = React.ComponentProps<typeof DayPicker>
 
-// Calendar built against react-day-picker v9 (class names and components changed from v8).
 function Calendar({
   className,
   classNames,

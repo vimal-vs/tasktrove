@@ -3,17 +3,12 @@ import "server-only";
 import prisma from "../prisma";
 import { GOOGLE_TASKS_SCOPE } from "./providers";
 
-/** The user must go through the Connect flow again (no grant, revoked, or no refresh token). */
 export class ReconnectError extends Error {}
 
 function hasTasksScope(scope: string | null | undefined): boolean {
     return !!scope && scope.split(/\s+/).includes(GOOGLE_TASKS_SCOPE);
 }
 
-/**
- * Called from the NextAuth signIn event. NextAuth v4 never refreshes the stored Account tokens on
- * later sign-ins, so we do it here, but never replace a Tasks-capable grant with a narrower one.
- */
 export async function storeGoogleTokens(
     email: string | null | undefined,
     account: {
@@ -32,7 +27,7 @@ export async function storeGoogleTokens(
         where: { provider_providerAccountId: { provider: "google", providerAccountId: account.providerAccountId } },
         select: { scope: true },
     });
-    if (!existing) return; // first sign-in: the adapter just stored these tokens
+    if (!existing) return;
 
     const downgrade = hasTasksScope(existing.scope) && !hasTasksScope(account.scope);
     if (!downgrade) {
@@ -58,7 +53,6 @@ export async function storeGoogleTokens(
     }
 }
 
-/** A valid access token with Tasks scope for this user, refreshing it if needed. */
 export async function getGoogleAccessToken(email: string): Promise<string> {
     const acct = await prisma.account.findFirst({
         where: { provider: "google", user: { email } },
@@ -92,7 +86,6 @@ export async function getGoogleAccessToken(email: string): Promise<string> {
     return body.access_token;
 }
 
-/** GET a Google API URL, turning common failures into readable messages. */
 export async function googleGet<T>(token: string, url: string): Promise<T> {
     const res = await fetch(url, { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" });
     if (res.ok) return (await res.json()) as T;

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getUserEmail } from "@/src/lib/session";
@@ -7,14 +8,13 @@ import GoogleSignInButton from "@/src/components/GetStartedButton";
 export const metadata: Metadata = { title: "Sign in" };
 
 export default async function SignInPage({ searchParams }: { searchParams: { callbackUrl?: string; error?: string } }) {
-    // Only allow same-site relative callbacks
     const cb = searchParams.callbackUrl;
     const callbackUrl = cb && cb.startsWith("/") && !cb.startsWith("//") ? cb : "/dashboard";
     if (await getUserEmail()) redirect(callbackUrl);
 
     return (
-        <div className="flex min-h-screen items-center justify-center px-4">
-            <div className="w-full max-w-sm rounded-xl border border-neutral-200 bg-white p-8 shadow-sm dark:border-neutral-800 dark:bg-neutral-900/60">
+        <div className="app-glow flex min-h-screen items-center justify-center px-4">
+            <div className="w-full max-w-sm rounded-2xl border shadow-xl shadow-orange-900/5 motion-safe:animate-scale-in border-neutral-200 bg-white p-8 shadow-sm dark:border-neutral-800 dark:bg-neutral-900/60">
                 <div className="mb-6 flex justify-center"><Logo /></div>
                 <h1 className="text-center text-xl font-semibold">Welcome</h1>
                 <p className="mb-6 mt-1 text-center text-sm text-neutral-500">Sign in to continue to your tasks.</p>
@@ -24,7 +24,11 @@ export default async function SignInPage({ searchParams }: { searchParams: { cal
                     </p>
                 )}
                 <GoogleSignInButton callbackUrl={callbackUrl} />
-                <p className="mt-6 text-center text-xs text-neutral-500">New here? Signing in creates your account.</p>
+                <p className="mt-6 text-center text-xs text-neutral-500">
+                    New here? Signing in creates your free account. By continuing you agree to the{" "}
+                    <Link href="/terms" className="underline hover:text-neutral-800 dark:hover:text-neutral-200">Terms</Link> and{" "}
+                    <Link href="/privacy" className="underline hover:text-neutral-800 dark:hover:text-neutral-200">Privacy Policy</Link>.
+                </p>
             </div>
         </div>
     );

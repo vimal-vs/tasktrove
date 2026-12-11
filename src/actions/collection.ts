@@ -8,7 +8,6 @@ import { requireUserEmail } from "../lib/session";
 
 export type ActionResult = { ok: true; id?: number } | { ok: false; error: string };
 
-/** Errors thrown from server actions are redacted in production, so expected failures are returned instead. */
 function friendly(error: unknown): ActionResult {
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
         return { ok: false, error: "You already have a collection with that name" };

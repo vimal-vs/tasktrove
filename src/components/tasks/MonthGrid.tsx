@@ -7,14 +7,15 @@ import { cn } from "@/src/lib/utils";
 import { useApp } from "../app/AppProvider";
 import TaskDetailSheet from "./TaskDetailSheet";
 import { collectionDotClass } from "./TaskBits";
+import { providerInfo } from "@/src/lib/integrations/providers";
 
 export interface GridDay {
-    key: string; // YYYY-MM-DD in the user's timezone
+    key: string;
     day: number;
     inMonth: boolean;
     isToday: boolean;
     isPast: boolean;
-    start: string; // ISO of midnight in the user's timezone
+    start: string;
 }
 
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
@@ -29,7 +30,7 @@ export default function MonthGrid({ days, tasksByDay }: { days: GridDay[]; tasks
 
     return (
         <>
-            <div className="overflow-hidden rounded-lg border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900/40">
+            <div className="overflow-hidden rounded-xl border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900">
                 <div className="grid grid-cols-7 border-b border-neutral-200 text-center text-xs font-medium text-neutral-500 dark:border-neutral-800">
                     {WEEKDAYS.map((d) => <div key={d} className="py-2">{d}</div>)}
                 </div>
@@ -81,6 +82,17 @@ export default function MonthGrid({ days, tasksByDay }: { days: GridDay[]; tasks
                                         >
                                             <span className={cn("h-1.5 w-1.5 shrink-0 rounded-full", collectionDotClass(t.Collection.color))} aria-hidden />
                                             <span className="truncate">{t.content}</span>
+                                            {t.externalSource && providerInfo(t.externalSource) && (
+                                                <span
+                                                    className={cn(
+                                                        "ml-auto hidden shrink-0 rounded px-1 text-[9px] font-semibold leading-[14px] ring-1 ring-inset lg:inline",
+                                                        providerInfo(t.externalSource)!.badgeClass
+                                                    )}
+                                                    title={`From ${providerInfo(t.externalSource)!.name}`}
+                                                >
+                                                    {providerInfo(t.externalSource)!.shortName}
+                                                </span>
+                                            )}
                                         </button>
                                     ))}
                                     {tasks.length > MAX_VISIBLE && (

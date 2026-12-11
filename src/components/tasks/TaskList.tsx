@@ -11,7 +11,6 @@ export interface TaskGroup {
     tasks: TaskWithRelations[];
 }
 
-/** Renders tasks (optionally grouped) and owns the detail sheet. The sheet reads from fresh props after each refresh. */
 export default function TaskList({
     tasks,
     groups,

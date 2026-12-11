@@ -3,7 +3,6 @@
 import { KeyboardEvent, useId, useState } from "react";
 import { TagChip } from "./TaskBits";
 
-/** Free-form tag entry: Enter or comma adds, Backspace on empty removes the last tag. */
 export default function TagInput({
     value,
     onChange,

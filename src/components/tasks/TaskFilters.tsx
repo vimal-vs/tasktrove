@@ -36,7 +36,6 @@ export default function TaskFilters() {
         router.replace(`${pathname}?${next.toString()}`, { scroll: false });
     };
 
-    // Debounced search
     useEffect(() => {
         const current = params.get("q") ?? "";
         if (q === current) return;

@@ -60,7 +60,6 @@ export function CollectionDot({ color, className }: { color: string; className?:
     return <span className={cn("inline-block h-2.5 w-2.5 shrink-0 rounded-full", collectionDotClass(color), className)} aria-hidden />;
 }
 
-// Solid swatches matching each collection gradient (gradients are too busy at dot size).
 const dot: Record<string, string> = {
     sunset: "bg-orange-500",
     poppy: "bg-rose-500",
@@ -68,7 +67,7 @@ const dot: Record<string, string> = {
     snowflake: "bg-sky-400",
     candy: "bg-pink-500",
     firtree: "bg-emerald-600",
-    metal: "bg-slate-500",
+    metal: "bg-slate-400 dark:bg-slate-300",
     powder: "bg-purple-300",
 };
 

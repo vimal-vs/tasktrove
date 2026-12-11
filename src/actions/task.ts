@@ -120,7 +120,6 @@ export async function setTaskTags(id: number, tags: string[]) {
             },
         },
     });
-    // Drop tags that no task uses anymore
     await prisma.tag.deleteMany({ where: { userId: email, tasks: { none: {} } } });
     refresh();
 }

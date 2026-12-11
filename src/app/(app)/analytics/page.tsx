@@ -67,11 +67,12 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: { 
                 <EmptyState title="No data yet" description="Create and complete a few tasks and your trends will show up here." />
             ) : (
                 <div className="grid gap-6">
-                    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+                    <div className="stagger grid grid-cols-2 gap-3 lg:grid-cols-4">
                         <StatTile label={`Completed · ${range}d`} value={totals.completed} hint={`${totals.created} created in the same period`} />
                         <StatTile
                             label="On-time rate"
-                            value={totals.onTimeRate === null ? "–" : `${totals.onTimeRate}%`}
+                            value={totals.onTimeRate === null ? "–" : totals.onTimeRate}
+                            suffix="%"
                             hint={totals.onTimeSample ? `of ${totals.onTimeSample} completed tasks with a due date` : "No dated tasks completed"}
                         />
                         <StatTile label="Avg. time to complete" value={formatDuration(totals.avgHours)} hint="From creation to done" />

@@ -13,20 +13,17 @@ export interface CurrentUser {
     emailReminders: boolean;
 }
 
-/** Signed-in user's email, or null. Tasks and collections are keyed by email. */
 export async function getUserEmail(): Promise<string | null> {
     const session = await getServerSession(authOptions);
     return session?.user?.email ?? null;
 }
 
-/** For server actions: throws when there is no session. */
 export async function requireUserEmail(): Promise<string> {
     const email = await getUserEmail();
     if (!email) throw new Error("Not signed in");
     return email;
 }
 
-/** For pages: redirects to sign-in when there is no session. */
 export async function requireUser(): Promise<CurrentUser> {
     const session = await getServerSession(authOptions);
     const email = session?.user?.email;

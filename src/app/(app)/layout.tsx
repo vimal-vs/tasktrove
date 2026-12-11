@@ -8,6 +8,7 @@ import AppHeader from "@/src/components/app/AppHeader";
 import NavLinks from "@/src/components/app/NavLinks";
 import Logo from "@/src/components/app/Logo";
 import AutoSync from "@/src/components/integrations/AutoSync";
+import SidebarFooter from "@/src/components/app/SidebarFooter";
 
 export const dynamic = "force-dynamic";
 
@@ -30,14 +31,16 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
         >
             <AutoSync enabled={integrations.some((i) => i.status === "ACTIVE")} />
             <div className="flex min-h-screen">
-                <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r border-neutral-200 bg-white px-3 py-4 dark:border-neutral-800 dark:bg-neutral-950 md:flex">
-                    <Logo href="/dashboard" className="mb-6 px-3" />
-                    <NavLinks counts={{ overdue }} />
-                    <p className="mt-auto px-3 text-xs text-neutral-500">
-                        Press <kbd className="rounded border px-1">N</kbd> for a new task, <kbd className="rounded border px-1">Ctrl K</kbd> to search.
-                    </p>
+                <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r border-neutral-200/80 bg-white/60 backdrop-blur-xl dark:border-neutral-800/70 dark:bg-neutral-950/70 md:flex">
+                    <div className="flex h-14 shrink-0 items-center border-b border-neutral-200/80 px-6 dark:border-neutral-800/80">
+                        <Logo href="/dashboard" />
+                    </div>
+                    <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-3 py-4">
+                        <NavLinks counts={{ overdue }} />
+                    </div>
+                    <SidebarFooter integrations={integrations.map((i) => ({ provider: i.provider, status: i.status }))} />
                 </aside>
-                <div className="flex min-w-0 flex-1 flex-col">
+                <div className="app-glow flex min-w-0 flex-1 flex-col">
                     <AppHeader user={{ name: user.name, email: user.email, image: user.image }} overdue={overdue} />
                     <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 md:px-8 md:py-8">{children}</main>
                 </div>

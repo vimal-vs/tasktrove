@@ -1,6 +1,5 @@
 import moment from "moment-timezone";
 
-/** Start of "today" in the given IANA timezone, as a UTC Date. */
 export function startOfToday(tz: string): Date {
     return moment().tz(tz).startOf("day").toDate();
 }
@@ -13,12 +12,10 @@ export function addDays(date: Date, days: number): Date {
     return new Date(date.getTime() + days * 24 * 60 * 60 * 1000);
 }
 
-/** "YYYY-MM-DD" key for a date as seen in the given timezone. */
 export function dayKey(date: Date, tz: string): string {
     return moment(date).tz(tz).format("YYYY-MM-DD");
 }
 
-/** Hour of day (0-23) right now in the given timezone. */
 export function hourIn(tz: string): number {
     return moment().tz(tz).hour();
 }
@@ -34,10 +31,6 @@ export function greeting(tz: string): string {
     return "Good evening";
 }
 
-/**
- * Date pickers work in the browser's local time. These convert between a picked calendar day
- * and "midnight of that day in the user's timezone", which is how due dates are stored.
- */
 export function fromPickerDate(local: Date, tz: string): Date {
     return moment.tz({ year: local.getFullYear(), month: local.getMonth(), date: local.getDate() }, tz).toDate();
 }

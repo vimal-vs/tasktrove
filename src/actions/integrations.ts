@@ -19,7 +19,6 @@ export async function syncNow(provider: string, full = false) {
     return out;
 }
 
-/** Called in the background when the app loads; only syncs integrations that are stale. */
 export async function syncIfStale(): Promise<{ changed: number }> {
     const email = await requireUserEmail();
     const changed = await syncStale(email);
@@ -27,10 +26,6 @@ export async function syncIfStale(): Promise<{ changed: number }> {
     return { changed };
 }
 
-/**
- * Disconnect a provider. "keep" turns imported tasks into normal TaskTrove tasks;
- * "delete" removes everything that was imported (collections are removed only if nothing local is left in them).
- */
 export async function disconnect(provider: string, mode: "keep" | "delete") {
     const email = await requireUserEmail();
     const key = assertProvider(provider);

@@ -21,7 +21,7 @@ export default function AppHeader({
     const [mobileOpen, setMobileOpen] = useState(false);
 
     return (
-        <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-neutral-200 bg-white/80 px-4 backdrop-blur dark:border-neutral-800 dark:bg-neutral-950/80 md:px-6">
+        <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-neutral-200/80 bg-[#f6f6f8]/80 px-4 backdrop-blur-xl dark:border-neutral-800/70 dark:bg-[#131318]/80 md:px-6">
             <Button variant="ghost" size="icon" className="md:hidden" aria-label="Open menu" onClick={() => setMobileOpen(true)}>
                 <HamburgerMenuIcon className="h-5 w-5" />
             </Button>

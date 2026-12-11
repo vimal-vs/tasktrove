@@ -47,7 +47,6 @@ function groupByDue(tasks: TaskWithRelations[], tz: string): TaskGroup[] {
     const buckets = new Map<string, TaskWithRelations[]>(order.map((k) => [k, []]));
     for (const t of tasks) {
         const k = t.expiresAt ? dueState(t.expiresAt, tz) : "none";
-        // Completed tasks are never "overdue"
         buckets.get(t.done && k === "overdue" ? "later" : k)!.push(t);
     }
     return order.map((k) => ({ key: k, label: groupLabels[k], tasks: buckets.get(k)! }));
@@ -70,7 +69,7 @@ export default async function TasksPage({ searchParams }: { searchParams: Search
                 <Suspense>
                     <TaskFilters />
                 </Suspense>
-                <div className="rounded-lg border border-neutral-200 bg-white p-2 dark:border-neutral-800 dark:bg-neutral-900/40">
+                <div className="rounded-lg border border-neutral-200 bg-white p-2 dark:border-neutral-800 dark:bg-neutral-900">
                     <TaskList
                         tasks={grouped ? undefined : tasks}
                         groups={grouped ? groupByDue(tasks, user.timezone) : undefined}

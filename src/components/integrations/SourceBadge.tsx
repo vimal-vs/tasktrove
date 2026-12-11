@@ -1,7 +1,6 @@
 import { providerInfo } from "@/src/lib/integrations/providers";
 import { cn } from "@/src/lib/utils";
 
-/** Small "where this came from" chip. Renders nothing for native TaskTrove items. */
 export function SourceBadge({ source, className }: { source: string | null | undefined; className?: string }) {
     const info = providerInfo(source);
     if (!info) return null;

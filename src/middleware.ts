@@ -2,7 +2,6 @@ import { withAuth } from "next-auth/middleware";
 
 export default withAuth({ pages: { signIn: "/auth/sign-in" } });
 
-// App pages require a session; signed-out visitors are sent to /auth/sign-in.
 export const config = {
     matcher: [
         "/dashboard/:path*",
@@ -13,5 +12,6 @@ export const config = {
         "/settings/:path*",
         "/integrations/:path*",
         "/api/export/:path*",
+        "/api/integrations/:path*",
     ],
 };

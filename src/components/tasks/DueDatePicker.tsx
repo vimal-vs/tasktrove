@@ -8,7 +8,6 @@ import { Calendar } from "../ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
 import { cn } from "@/src/lib/utils";
 
-/** Value is a local-time calendar day (see fromPickerDate / toPickerDate for storage). */
 export default function DueDatePicker({
     value,
     onChange,

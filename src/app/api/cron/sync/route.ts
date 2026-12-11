@@ -6,7 +6,6 @@ import type { ProviderKey } from "@/src/lib/integrations/providers";
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
-/** Daily background sync for every active integration (scheduled in vercel.json). */
 export async function GET(request: NextRequest) {
     if (!process.env.CRON_SECRET || request.headers.get("authorization") !== `Bearer ${process.env.CRON_SECRET}`) {
         return new Response("Unauthorized", { status: 401 });

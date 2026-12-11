@@ -25,7 +25,6 @@ export interface TaskFilters {
     collectionId?: number;
     tag?: string;
     sort?: TaskSort;
-    /** "local" for tasks created in TaskTrove, or a provider key such as "google_tasks" */
     source?: string;
 }
 
@@ -131,7 +130,6 @@ export async function getCollectionsWithStats(email: string, tz: string) {
 
 export type CollectionWithStats = Awaited<ReturnType<typeof getCollectionsWithStats>>[number];
 
-/** Consecutive days (ending today, or yesterday if nothing yet today) with at least one completion. */
 function completionStreak(completedDays: Set<string>, tz: string): number {
     let cursor = moment().tz(tz).startOf("day");
     if (!completedDays.has(cursor.format("YYYY-MM-DD"))) cursor = cursor.subtract(1, "day");
@@ -233,7 +231,6 @@ export async function getAnalytics(email: string, tz: string, rangeDays: number)
     const createdInRange = tasks.filter((t) => t.createdAt >= rangeStart);
     const completedInRange = tasks.filter((t) => t.done && t.completedAt && t.completedAt >= rangeStart);
 
-    // Daily created vs completed
     const created = new Map<string, number>();
     const completed = new Map<string, number>();
     for (const t of createdInRange) created.set(dayKey(t.createdAt, tz), (created.get(dayKey(t.createdAt, tz)) ?? 0) + 1);
@@ -247,13 +244,11 @@ export async function getAnalytics(email: string, tz: string, rangeDays: number)
         return { date: key, label: d.format("D MMM"), created: created.get(key) ?? 0, completed: completed.get(key) ?? 0 };
     });
 
-    // Average time to complete (hours), for tasks completed in range
     const durations = completedInRange
         .map((t) => (t.completedAt!.getTime() - t.createdAt.getTime()) / 36e5)
         .filter((h) => h >= 0);
     const avgHours = durations.length ? durations.reduce((a, b) => a + b, 0) / durations.length : null;
 
-    // On-time rate: of completed-in-range tasks with a due date, how many finished by the end of their due day
     const withDue = completedInRange.filter((t) => t.expiresAt);
     const onTime = withDue.filter((t) => {
         const endOfDue = moment(t.expiresAt!).tz(tz).endOf("day").toDate();
@@ -320,4 +315,13 @@ export async function getCalendarTasks(email: string, tz: string, monthStart: Da
         include: taskInclude,
         orderBy: [{ expiresAt: "asc" }, { priority: "asc" }],
     });
+}
+
+export async function getUndatedCounts(email: string): Promise<Record<string, number>> {
+    const rows = await prisma.task.groupBy({
+        by: ["externalSource"],
+        where: { ...topLevel(email), done: false, expiresAt: null },
+        _count: { _all: true },
+    });
+    return Object.fromEntries(rows.map((r) => [r.externalSource ?? "local", r._count._all]));
 }

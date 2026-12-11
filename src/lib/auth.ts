@@ -12,9 +12,6 @@ export const authOptions = {
         GoogleProvider({
             clientId: process.env.GOOGLE_CLIENT_ID as string,
             clientSecret: process.env.GOOGLE_CLIENT_SECRET as string,
-            // Plain sign-in asks only for identity. include_granted_scopes keeps any extra access the
-            // user already granted (e.g. Google Tasks) on the new token. The Connect flow on
-            // /integrations asks for more with signIn()'s authorization params.
             authorization: { params: { scope: "openid email profile", include_granted_scopes: "true" } },
         }),
     ],
@@ -27,7 +24,6 @@ export const authOptions = {
         signIn: "/auth/sign-in",
     },
     events: {
-        // Fires once, when the adapter creates the user on first sign-in.
         async createUser({ user }) {
             if (user.email) await sendWelcomeEmail(user.email, user.name ?? null);
         },

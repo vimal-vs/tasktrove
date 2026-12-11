@@ -63,7 +63,6 @@ model Collection {
   createdAt DateTime @default(now())
   tasks     Task[]
 
-  // Set when the collection mirrors a list in another app (e.g. a Google Tasks list)
   externalSource String?
   externalId     String?
 
@@ -110,7 +109,6 @@ model Task {
   collectionId Int
   Collection   Collection @relation(fields: [collectionId], references: [id], onDelete: Cascade)
 
-  // Subtasks (self-relation); deleting a parent deletes its subtasks
   parentTaskId Int?
   parentTask   Task?  @relation("Subtasks", fields: [parentTaskId], references: [id], onDelete: Cascade)
   subtasks     Task[] @relation("Subtasks")
@@ -118,7 +116,6 @@ model Task {
   tags        Tag[]        @relation("TaskTags")
   attachments Attachment[]
 
-  // Set when the task was imported from another app
   externalSource    String?
   externalId        String?
   externalUrl       String?
@@ -136,17 +133,20 @@ enum IntegrationStatus {
   NEEDS_RECONNECT
 }
 
-/// A connected outside app that TaskTrove pulls tasks from.
 model Integration {
-  id           Int               @id @default(autoincrement())
-  userId       String
-  provider     String // matches a key in src/lib/integrations/providers.ts, e.g. "google_tasks"
-  status       IntegrationStatus @default(ACTIVE)
-  lastSyncedAt DateTime?
-  lastError    String?
-  imported     Int               @default(0)
-  createdAt    DateTime          @default(now())
-  updatedAt    DateTime          @updatedAt
+  id             Int               @id @default(autoincrement())
+  userId         String
+  provider       String
+  status         IntegrationStatus @default(ACTIVE)
+  lastSyncedAt   DateTime?
+  lastError      String?
+  imported       Int               @default(0)
+  accountLabel   String?
+  accessToken    String?
+  refreshToken   String?
+  tokenExpiresAt DateTime?
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
 
   @@unique([userId, provider])
 }

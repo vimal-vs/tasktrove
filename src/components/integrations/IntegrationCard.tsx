@@ -23,11 +23,11 @@ export interface IntegrationState {
     lastSyncedAt: string | null;
     lastError: string | null;
     imported: number;
+    accountLabel: string | null;
 }
 
 function connect(provider: ProviderInfo) {
     if (provider.key === "google_tasks") {
-        // Incremental consent: ask for Tasks access on top of the existing sign-in, with a refresh token.
         signIn(
             "google",
             { callbackUrl: `/integrations?connected=${provider.key}` },
@@ -38,10 +38,11 @@ function connect(provider: ProviderInfo) {
                 include_granted_scopes: "true",
             }
         );
+        return;
     }
+    window.location.href = `/api/integrations/${provider.key}/connect`;
 }
 
-/** Renders https links inside an error message as clickable links. */
 function Linkified({ text }: { text: string }) {
     const parts = text.split(/(https:\/\/\S+)/g);
     return (
@@ -49,7 +50,7 @@ function Linkified({ text }: { text: string }) {
             {parts.map((p, i) =>
                 p.startsWith("https://") ? (
                     <a key={i} href={p} target="_blank" rel="noopener noreferrer" className="break-all font-medium underline">
-                        open Google Cloud
+                        {p.includes("google.com") ? "open Google Cloud" : "open link"}
                     </a>
                 ) : (
                     <span key={i}>{p}</span>
@@ -73,11 +74,14 @@ export default function IntegrationCard({
     provider,
     state,
     justConnected,
+    configured = true,
 }: {
     provider: ProviderInfo;
     state: IntegrationState | null;
     justConnected?: boolean;
+    configured?: boolean;
 }) {
+    const [connecting, setConnecting] = useState(false);
     const router = useRouter();
     const [pending, startTransition] = useTransition();
     const [confirm, setConfirm] = useState(false);
@@ -105,8 +109,6 @@ export default function IntegrationCard({
             router.refresh();
         });
 
-    // First sync right after the user comes back from the consent screen. Clean the URL without a
-    // navigation: a router navigation here would cut off the in-flight server action.
     useEffect(() => {
         if (justConnected && state && !started.current) {
             started.current = true;
@@ -125,7 +127,7 @@ export default function IntegrationCard({
         });
 
     return (
-        <div className="flex flex-col rounded-lg border border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900/40">
+        <div className={`flex flex-col rounded-xl border border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900 ${soon ? "opacity-80" : "card-lift"}`}>
             <div className="flex items-start justify-between gap-3">
                 <div>
                     <div className="flex items-center gap-2">
@@ -141,7 +143,8 @@ export default function IntegrationCard({
                 <div className="mt-4 grid gap-1 text-sm">
                     {state.status === "ACTIVE" && (
                         <span className="inline-flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400">
-                            <CheckCircledIcon /> Connected · {state.imported} task{state.imported === 1 ? "" : "s"} imported
+                            <CheckCircledIcon /> Connected{state.accountLabel ? ` as ${state.accountLabel}` : ""} · {state.imported} task
+                            {state.imported === 1 ? "" : "s"} imported
                         </span>
                     )}
                     {state.status !== "ACTIVE" && (
@@ -163,11 +166,26 @@ export default function IntegrationCard({
             <div className="mt-auto flex flex-wrap gap-2 pt-4">
                 {soon ? (
                     <Button variant="outline" size="sm" disabled>Not available yet</Button>
+                ) : !configured && !state ? (
+                    <span className="text-xs text-neutral-500">Not set up on this server yet. See the README for the keys it needs.</span>
                 ) : !state ? (
-                    <Button size="sm" onClick={() => connect(provider)}>Connect {provider.name}</Button>
+                    <Button
+                        size="sm"
+                        disabled={connecting}
+                        onClick={() => {
+                            setConnecting(true);
+                            connect(provider);
+                        }}
+                    >
+                        {connecting && <ReloadIcon className="mr-1.5 animate-spin" />}
+                        Connect {provider.name}
+                    </Button>
                 ) : state.status === "NEEDS_RECONNECT" ? (
                     <>
-                        <Button size="sm" onClick={() => connect(provider)}>Reconnect</Button>
+                        <Button size="sm" disabled={connecting} onClick={() => { setConnecting(true); connect(provider); }}>
+                            {connecting && <ReloadIcon className="mr-1.5 animate-spin" />}
+                            Reconnect
+                        </Button>
                         <Button size="sm" variant="ghost" onClick={() => setConfirm(true)} disabled={pending}>Disconnect</Button>
                     </>
                 ) : (
@@ -176,7 +194,7 @@ export default function IntegrationCard({
                             {pending ? <ReloadIcon className="mr-1.5 animate-spin" /> : <UpdateIcon className="mr-1.5" />}
                             Sync now
                         </Button>
-                        <Button size="sm" variant="outline" onClick={() => sync(true)} disabled={pending} title="Re-read everything from Google and remove tasks deleted there">
+                        <Button size="sm" variant="outline" onClick={() => sync(true)} disabled={pending} title={`Re-read everything from ${provider.name} and remove tasks deleted there`}>
                             Full resync
                         </Button>
                         <Button size="sm" variant="ghost" onClick={() => setConfirm(true)} disabled={pending}>Disconnect</Button>
@@ -189,7 +207,16 @@ export default function IntegrationCard({
                     <AlertDialogTitle>Disconnect {provider.name}?</AlertDialogTitle>
                     <AlertDialogDescription>
                         TaskTrove will stop syncing. You can keep the {state?.imported ?? 0} imported task(s) as regular TaskTrove tasks, or remove them.
-                        Nothing in {provider.name} itself is changed. To also revoke access, visit your Google Account&apos;s third-party connections page.
+                        Nothing in {provider.name} itself is changed.
+                        {provider.revokeUrl && (
+                            <>
+                                {" "}To also revoke TaskTrove&apos;s access,{" "}
+                                <a href={provider.revokeUrl} target="_blank" rel="noopener noreferrer" className="underline">
+                                    manage connected apps in {provider.name}
+                                </a>
+                                .
+                            </>
+                        )}
                     </AlertDialogDescription>
                     <AlertDialogFooter>
                         <AlertDialogCancel>Cancel</AlertDialogCancel>

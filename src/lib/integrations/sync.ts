@@ -3,6 +3,9 @@ import "server-only";
 import prisma from "../prisma";
 import { ReconnectError } from "./google";
 import { applyGoogleSnapshot, fetchGoogleTasks, SOURCE as GOOGLE_TASKS, SyncResult } from "./google-tasks";
+import { detachMissingLists } from "./engine";
+import { syncMicrosoftTodo } from "./microsoft-todo";
+import { syncNotion } from "./notion";
 import type { ProviderKey } from "./providers";
 
 export const STALE_AFTER_MS = 15 * 60_000;
@@ -12,25 +15,11 @@ export type SyncOutcome = { ok: true; result: SyncResult } | { ok: false; error:
 async function syncGoogleTasks(email: string, tz: string, since: Date | null): Promise<SyncResult> {
     const snapshots = await fetchGoogleTasks(email, since);
 
-    // Lists deleted in Google: keep the collection and its tasks, but stop treating them as synced.
-    const listIds = snapshots.map((s) => s.list.id);
-    const gone = await prisma.collection.findMany({
-        where: { userId: email, externalSource: GOOGLE_TASKS, externalId: { notIn: listIds } },
-        select: { id: true },
-    });
-    if (gone.length) {
-        const ids = gone.map((c) => c.id);
-        await prisma.task.updateMany({
-            where: { userId: email, collectionId: { in: ids }, externalSource: GOOGLE_TASKS },
-            data: { externalSource: null, externalId: null, externalUpdatedAt: null },
-        });
-        await prisma.collection.updateMany({ where: { id: { in: ids } }, data: { externalSource: null, externalId: null } });
-    }
+    await detachMissingLists(email, GOOGLE_TASKS, snapshots.map((s) => s.list.id));
 
     return applyGoogleSnapshot(email, tz, snapshots);
 }
 
-/** Run one provider's sync for a user and record the outcome on the Integration row. */
 export async function runSync(email: string, provider: ProviderKey, opts: { full?: boolean } = {}): Promise<SyncOutcome> {
     const integration = await prisma.integration.findUnique({ where: { userId_provider: { userId: email, provider } } });
     if (!integration) return { ok: false, error: "Not connected", reconnect: true };
@@ -45,6 +34,12 @@ export async function runSync(email: string, provider: ProviderKey, opts: { full
         switch (provider) {
             case "google_tasks":
                 result = await syncGoogleTasks(email, tz, since);
+                break;
+            case "microsoft_todo":
+                result = await syncMicrosoftTodo(email, tz);
+                break;
+            case "notion":
+                result = await syncNotion(email, tz, since);
                 break;
             default:
                 throw new Error("This app isn't supported yet");
@@ -67,7 +62,6 @@ export async function runSync(email: string, provider: ProviderKey, opts: { full
     }
 }
 
-/** Sync every active integration for a user that hasn't synced recently. */
 export async function syncStale(email: string): Promise<number> {
     const due = await prisma.integration.findMany({
         where: {
